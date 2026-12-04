@@ -40,27 +40,37 @@ const texto=p=>p.evaluate(()=>{const c=document.body.cloneNode(true);
     ['aria-label','title','alt'].map(a=>e.getAttribute(a)).filter(Boolean).join('|'));
   return document.title+'\n'+c.textContent.replace(/\s+/g,' ').trim()+'\n'+at.join('\n')});
 
+// Espera a página parar (A2 da auditoria): dois quadros e nenhuma animação ou transição finita rodando.
+// As infinitas (ícones, halo) são enfeite e ficam de fora.
+async function parado(p){
+  await p.evaluate(()=>new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(r))));
+  await p.waitForFunction(()=>document.getAnimations().every(a=>a.playState!=='running'||
+    a.effect?.getComputedTiming().iterations===Infinity))}
+
+// A entrada do círculo acabou: o efeitos.js põe a classe alive no fim dela.
+const entrou=p=>p.waitForFunction(()=>document.getElementById('circle').classList.contains('alive'));
+
 // Percorre os estados da página e devolve os prints, o texto, os erros e a rolagem lateral.
 async function estados(browser,url,opcoes){
   const ctx=await browser.newContext(opcoes);await ctx.addInitScript(SEMENTE);
   const p=await ctx.newPage();const errs=vigiaErros(p);
-  await p.goto(url);await p.waitForTimeout(6600);
+  await p.goto(url);await entrou(p);await parado(p);
   const semFonte=await esperaFontes(p);
   if(semFonte.length)errs.push('fonte não carregou: '+semFonte.join(', '));
   const prints={};
-  const foto=async n=>{await p.evaluate(()=>document.fonts.ready);prints[n]=await p.screenshot()};
+  const foto=async n=>{await parado(p);await p.evaluate(()=>document.fonts.ready);prints[n]=await p.screenshot()};
   await foto('inicio');
   const alvos=await p.locator('#g-sectors path[aria-label]').evaluateAll(es=>es.map(e=>e.getAttribute('aria-label')));
   for(const a of alvos){
-    await p.locator(`#g-sectors path[aria-label="${a}"]`).click();await p.waitForTimeout(500);
+    await p.locator(`#g-sectors path[aria-label="${a}"]`).click();
     await foto('foco-'+a.split(/[ ,:]/)[0]);
-    await p.keyboard.press('Escape');await p.waitForTimeout(400)}
-  await p.locator('path.core').first().click();await p.waitForTimeout(500);await foto('foco-centro');
-  await p.locator('#cols .card.on details.more summary').click();await p.waitForTimeout(300);await foto('foco-mais');
-  await p.keyboard.press('Escape');await p.waitForTimeout(400);
+    await p.keyboard.press('Escape');await parado(p)}
+  await p.locator('path.core').first().click();await foto('foco-centro');
+  await p.locator('#cols .card.on details.more summary').click();await foto('foco-mais');
+  await p.keyboard.press('Escape');await parado(p);
   for(const t of ['eixos','fontes']){
-    await p.locator(`.tg[data-p="${t}"]`).click();await p.waitForTimeout(400);await foto('painel-'+t);
-    await p.locator(`.tg[data-p="${t}"]`).click();await p.waitForTimeout(300)}
+    await p.locator(`.tg[data-p="${t}"]`).click();await foto('painel-'+t);
+    await p.locator(`.tg[data-p="${t}"]`).click();await parado(p)}
   const txt=await texto(p);
   const rolagem=await p.evaluate(()=>document.documentElement.scrollWidth>innerWidth);
   await ctx.close();
@@ -85,4 +95,4 @@ async function difPx(p,a,b){
     return {n,total:d1.length/4}},
     [a.toString('base64'),b.toString('base64'),LIMIAR_COR])}
 
-module.exports={MODOS,SEMENTE,REF_COMMIT,REF_DIR,URL_TRABALHO,URL_REF,vigiaErros,esperaFontes,texto,estados,difPx,LIMITE_PX};
+module.exports={MODOS,SEMENTE,REF_COMMIT,REF_DIR,URL_TRABALHO,URL_REF,vigiaErros,esperaFontes,texto,estados,difPx,LIMITE_PX,parado,entrou};
