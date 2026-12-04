@@ -3,11 +3,11 @@
 ## Objetivo
 
 Auditar o projeto, guardar os testes e pôr as barreiras do Morg-laws, sem mudar visual, texto nem organização do texto.
-Passo em curso: F0 a F4 feitos; em curso, F5 (leaks e desempenho), já aprovado pelo dono. Plano: `docs/planos/0001-auditoria.md`.
+Passo em curso: F0 a F5 feitos; próximo, F6 (correções), que precisa do «sim» do dono para cada achado. Plano: `docs/planos/0001-auditoria.md`.
 
 ## Estado verificado (2026-12-04, ramo cbks/inspiring-albattani-nn7w27)
 
-O trabalho seguiu no ramo `cbks/inspiring-albattani-nn7w27`, que partiu de `ed207f9` (fim do ramo claude/temperamentos-elementos-qtbc9x, PR 1). F4: `a291a01` (o teste de referência grava os prints diferentes em `test-results/`) e `92a59ea` (relatório `docs/auditoria-2026-11-25.md`: 19 achados, 2113 de 2113 linhas). Nesta sessão: `scripts/testar.sh` 15 OK, `npm test` 8 passed, gitleaks sem achados.
+O trabalho seguiu no ramo `cbks/inspiring-albattani-nn7w27`, que partiu de `ed207f9` (fim do ramo claude/temperamentos-elementos-qtbc9x, PR 1). F4: `a291a01` (o teste de referência grava os prints diferentes em `test-results/`) e `92a59ea` (relatório `docs/auditoria-2026-11-25.md`: 19 achados, 2113 de 2113 linhas). F5: `bd1a91d` (seção «Vazamentos e desempenho» no relatório: sem vazamento, heap ~1,3 MB estável em 5 rodadas, listeners 46, 0 rAF e 0 timers com a página parada; novo achado A20, quadros perdidos ao abrir/fechar o card com CPU 4× lenta, pelo `flip` de `navegacao.js:43–46`). Na sessão do F4: `scripts/testar.sh` 15 OK, `npm test` 8 passed, gitleaks sem achados.
 
 Referência visual: `a1e33ad` (versão 10 do artifact https://claude.ai/artifact/SGPyWPBjHribgfeVFXvZsJ). Divisão do F2: `55a9635`. Barreiras do F3: `85ffc2d` e `cb48ea8`. CI no GitHub verde em `cb48ea8` e no commit seguinte (jobs `testar`, com os 8 testes do navegador, e `segredos`); vermelho só em `85ffc2d` (Python 3.11.9). O artifact publicado é idêntico ao `index.html` de `a1e33ad` (conferido por `diff`; só uma linha em branco do invólucro); não foi republicado depois da divisão (isso é o F7).
 
@@ -18,8 +18,8 @@ Referência visual: `a1e33ad` (versão 10 do artifact https://claude.ai/artifact
 | `dados.js` | limpo | 266 linhas: `EL`, `slug`, `ICO`, `icon`, `r`, `T`, `SUB`, `REFS`, montagem dos cards e da lista de fontes. |
 | `efeitos.js` | limpo | 251 linhas: desenho do círculo (`Q`, `play`), revelação (`reduce`, `rvIO`), `FX`, `SUBFX`, `colFx`, `fxList`, `loop`, `kick`. |
 | `navegacao.js` | limpo | 95 linhas: `SEQ`, `show`, `enter`, `leave`, `stepBy`, gestos, `openPanel`, `goRef`. |
-| `docs/auditoria-2026-11-25.md` | limpo | Relatório do F4: cobertura e achados A1 a A19, cada um com arquivo e linha. |
-| `docs/planos/0001-auditoria.md` | limpo | F0 a F4 marcados; F4 com o teste intermitente; seções «Para depois da auditoria» e «Depois do plano: projeto público, com uma release». |
+| `docs/auditoria-2026-11-25.md` | limpo | Relatório do F4 (A1 a A19) e do F5 (tabelas antes/depois, quadros por segundo, A20). |
+| `docs/planos/0001-auditoria.md` | limpo | F0 a F5 marcados; F4 com o teste intermitente; seções «Para depois da auditoria» e «Depois do plano: projeto público, com uma release». |
 | `package.json`, `playwright.config.js`, `tests/e2e/*` | limpo | Os testes do F1 (ver o plano). |
 | `.githooks/` | limpo | F3 (`85ffc2d`): pre-commit (lista negra, `scripts/testar.sh`; identidade comentada), commit-msg (`tipo(área): …`), pre-push (`testar.sh`, `npm test`, gitleaks, npm audit). Ligado com `git config core.hooksPath .githooks` (config local: refazer em cada clone). |
 | `scripts/portoes/`, `scripts/testar.sh` | limpo | Portões do Morg-laws sem mudança; `testar.sh` roda `tests/test_*.py` (15 testes, ~0,1 s). |
@@ -31,7 +31,9 @@ Prova do F2: os cinco arquivos juntados de volta (com `<style>`/`<script>` no lu
 
 Sondas do F3 (numa cópia descartável): recusados no commit o e-mail pessoal, o caminho `/home/<conta>`, o arquivo de 501 linhas (500 passa), o CRLF, o hash inexistente no handoff e a mensagem fora do formato; recusado no push um token `ghp_` falso (`leaks found: 1`). gitleaks 8.30.1 em todo o histórico: `no leaks found`. Instalado em `~/.local/bin` (sha256 conferido); numa sessão nova, reinstalar.
 
-Teste intermitente (A1 do relatório): em 11 rodadas, 2 falhas (pc-claro, só `painel-fontes`, desvio máximo 1/255; celular-escuro, os 17 prints, quase tudo entre 1 e 7/255 nas bordas das letras). É o Chromium desenhando o texto de outro jeito sob carga (8 páginas ao mesmo tempo), não a página. Depois do F4, o pre-push falhou 2 vezes seguidas pelo A1 (celular-claro: 17 prints, `inicio: 3004 px`, desvio máximo 97/255; depois celular-escuro), e os commits do handoff ficaram sem push (rodar `git status -sb` para ver quantos). Os prints da falha ficaram no scratchpad da sessão, que some; refazer com a mesma repetição se for preciso.
+Teste intermitente (A1 do relatório): em 11 rodadas, 2 falhas (pc-claro, só `painel-fontes`, desvio máximo 1/255; celular-escuro, os 17 prints, quase tudo entre 1 e 7/255 nas bordas das letras). É o Chromium desenhando o texto de outro jeito sob carga (8 páginas ao mesmo tempo), não a página. Depois do F4, o pre-push falhou 2 vezes seguidas pelo A1 (celular-claro: 17 prints, `inicio: 3004 px`, desvio máximo 97/255; depois celular-escuro) e passou na 3.ª, sem pular o hook.
+
+Sonda do F5: script Playwright+CDP no scratchpad (some com a sessão). Embrulha rAF/setTimeout/setInterval por `addInitScript`, chama `enter`/`leave`/`stepBy` direto (as `const` de topo são globais), mede com `Performance.getMetrics` após 2× `HeapProfiler.collectGarbage`; FPS com `Emulation.setCPUThrottlingRate` 4 e um laço de quadros próprio. Rodar pc e celular um de cada vez: juntos, o FPS cai.
 
 ## Decisões e porquê
 
@@ -44,7 +46,8 @@ Teste intermitente (A1 do relatório): em 11 rodadas, 2 falhas (pc-claro, só `p
 - Do dono: no fim do plano, o projeto fica público com uma release (plano, seção «Depois do plano»): ver o que falta criar, um README bonito e cuidado com os dados pessoais.
 - Técnica (F3): o tamanho dos arquivos sem linha de base (nenhum arquivo passa de 500 linhas); dos testes de docs, só planos e handoffs (o projeto não tem `docs/README.md`).
 - Regras que continuam: repositório público, nada pessoal; só fontes primárias; nada se altera sem o «sim» do dono.
-- Do dono (2026-12-04): «sim» para o F5.
+- Do dono (2026-12-04): «sim» para o F5 (feito).
+- Técnica (F5): o A20 fica só listado; no uso normal não aparece, e mexer no `flip` muda a animação (visual).
 - Do dono (2026-12-04): a correção do A1 é a opção 1, tolerância na comparação (ignorar desvio pequeno de cor e aceitar poucos pixels acima). Fica para o F6, um commit.
 
 ## Descartado
@@ -59,9 +62,11 @@ Teste intermitente (A1 do relatório): em 11 rodadas, 2 falhas (pc-claro, só `p
 - Python 3.11.9 no CI (o do modelo): `The version '3.11.9' with architecture 'x64' was not found for Ubuntu 26.04` → trocado por 3.13.18.
 - Causa do teste intermitente = fonte latina atrasada: depois da espera, as faces latinas de todos os pesos já estão `loaded` → procurar outra causa.
 - Portão de identidade agora: o dono adiou para a máquina dele; não reabrir antes.
+- Contar quadros pelas chamadas de rAF da página (F5): com o card aberto há 2 laços, e a conta dá ~120/s → medir com um laço próprio.
+- Procurar vazamento de memória: 5 rodadas de estresse sem crescimento depois da 1.ª (F5); não refazer sem mudança no código.
 
 ## Próximos passos
 
-1. F5 (plano, `docs/planos/0001-auditoria.md`): com Playwright e CDP, em scripts fora do repositório (scratchpad), abrir e fechar o card 100 vezes e trocar de subtipo 300 vezes (`enter`/`leave`/`stepBy` de `navegacao.js`). Medir o heap depois do coletor de lixo, os laços `requestAnimationFrame` ativos com a página parada (`colFx.raf`, `raf` de `efeitos.js:238`), os listeners e os timers; depois, quadros por segundo e tarefas longas com a CPU 4× mais lenta. Anotar os números numa seção nova do `docs/auditoria-2026-11-25.md`.
+1. F6: mostrar ao dono a lista A1 a A20 do `docs/auditoria-2026-11-25.md` e perguntar quais corrigir; o A1 (tolerância em `difPx`, `tests/e2e/apoio.js:70–79`) já está aprovado e vem primeiro, um commit com `Teste-mudado:`. Cada correção: um commit, `npm test` com 0 diferenças.
 2. Se o container for outro: `git config core.hooksPath .githooks`; `npm ci`; reinstalar o gitleaks 8.30.1 em `~/.local/bin` com o sha256 do `.github/workflows/ci.yml`; conferir com `sh scripts/testar.sh` (15 OK) e `npm test` (8 passed).
-3. F6: só os achados que o dono aprovar do relatório, um por commit; o A1 (tolerância) já está aprovado. Depois o F7 e o plano da publicação com release.
+3. Depois do F6: F7 (republicar o artifact com os arquivos) e o plano da publicação com release.
