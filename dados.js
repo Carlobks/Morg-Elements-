@@ -242,20 +242,20 @@ T.forEach(t=>{
   cols.insertAdjacentHTML('beforeend', `<article class="card" id="${t.id}" style="--c:${c}">
     <canvas class="fx" data-el="${t.el}" aria-hidden="true"></canvas>
     <div class="top">
-      <div class="ttl"><h3>${t.nome}</h3><div class="el">${t.elNome}</div></div>
+      <div class="ttl"><h2>${t.nome}</h2><div class="el">${t.elNome}</div></div>
       <div class="chips">${t.eixos.map(e=>`<span>${e}</span>`).join('')}</div>
     </div>
     <div class="body">
       <p>${t.resumo}</p>
       <details class="more"><summary>Mais sobre o ${t.nome}</summary><div class="morein">
         <div class="fa"><b>Qualidades</b><span>${t.quali}${r(3)}</span><b>Estação</b><span>${t.est}${r(2)}</span></div>
-        <div><h4>Como costuma agir</h4><ul>${t.age.map(a=>`<li>${a}</li>`).join('')}</ul></div>
+        <div><h3>Como costuma agir</h3><ul>${t.age.map(a=>`<li>${a}</li>`).join('')}</ul></div>
         <div class="fa"><b>Forças</b><span>${t.forcas}</span><b>Atenção</b><span>${t.atencao}</span></div>
         <p class="src">${t.fontes}</p>
-        <div><h4>Os três lado a lado</h4>${cmp}</div>
+        <div><h3>Os três lado a lado</h3>${cmp}</div>
         <p class="opp">Oposto na diagonal: <b>${t.oposto}</b>. Não há subtipo nessa direção.</p>
       </div></details>
-      <div><h4 class="subh">Subtipos</h4><p class="src hint1" style="margin-top:4px">Toque num subtipo para abrir. Hipótese do projeto, sem fonte.</p><div class="subs" style="margin-top:8px">${subs}</div></div>
+      <div><h3 class="subh">Subtipos</h3><p class="src hint1" style="margin-top:4px">Toque num subtipo para abrir. Hipótese do projeto, sem fonte.</p><div class="subs" style="margin-top:8px">${subs}</div></div>
     </div>
   </article>`);
 });
