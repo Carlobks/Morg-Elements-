@@ -70,7 +70,7 @@ let aliveT;
 const play=()=>{svg.classList.remove('play','alive');void svg.getBoundingClientRect();svg.classList.add('play');
   clearTimeout(aliveT);aliveT=setTimeout(()=>svg.classList.add('alive'),6200)};
 play();
-document.getElementById('replay').addEventListener('click',()=>{svg.scrollIntoView({behavior:'smooth',block:'center'});play()});
+document.getElementById('replay').addEventListener('click',()=>{svg.scrollIntoView({behavior:reduce.matches?'auto':'smooth',block:'center'});play()});
 
 /* ---------- Revelação com o scroll ---------- */
 const reduce = matchMedia('(prefers-reduced-motion: reduce)');

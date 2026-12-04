@@ -89,3 +89,14 @@ test('endereço com #ref abre a referência',async({page:p})=>{
   await expect(p.locator('#ref7'),'a referência fica na tela').toBeInViewport();
   expect(errs,'erros de JavaScript').toEqual([]);
 });
+
+test.describe('movimento reduzido',()=>{
+  test.use({reducedMotion:'reduce'});
+  test('«Rever a animação» rola sem animação (A15)',async({page:p})=>{
+    await p.goto(URL_TRABALHO);await entrou(p);
+    // Deixa o botão no alto da tela, com o círculo meio fora; a rolagem sem animação muda o scrollY no ato do clique.
+    const [antes,depois]=await p.evaluate(()=>{const b=document.getElementById('replay');
+      scrollTo(0,scrollY+b.getBoundingClientRect().top-10);const y=scrollY;b.click();return [y,scrollY]});
+    expect(depois,'rolou no ato do clique').not.toBe(antes);
+  });
+});
