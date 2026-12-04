@@ -1,5 +1,6 @@
 // A página de trabalho tem de sair igual à de referência: pixel a pixel e texto a texto.
 // Só o quadro parado (movimento reduzido) é comparado; a animação rodando não sai igual de uma vez para outra.
+const fs=require('fs');
 const {test,expect}=require('@playwright/test');
 const {MODOS,URL_REF,URL_TRABALHO,estados,difPx}=require('./apoio');
 
@@ -14,8 +15,10 @@ test('igual à referência',async({browser,page},info)=>{
   for(const [nome,png] of Object.entries(ref.prints)){
     const n=await difPx(page,png,trab.prints[nome]);
     if(n){difs.push(`${nome}: ${n<0?'tamanho diferente':n+' px'}`);
-      await info.attach(nome+'-referencia.png',{body:png,contentType:'image/png'});
-      await info.attach(nome+'-trabalho.png',{body:trab.prints[nome],contentType:'image/png'})}}
+      // Grava os dois prints em test-results/ (o attach com body não grava arquivo).
+      for(const [lado,buf] of [['referencia',png],['trabalho',trab.prints[nome]]]){
+        const arq=info.outputPath(`${nome}-${lado}.png`);fs.writeFileSync(arq,buf);
+        await info.attach(`${nome}-${lado}.png`,{path:arq,contentType:'image/png'})}}}
   expect(difs,'prints diferentes da referência').toEqual([]);
   expect(trab.txt,'texto diferente da referência').toBe(ref.txt);
 });
