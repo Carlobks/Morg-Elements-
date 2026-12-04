@@ -127,3 +127,25 @@ Medido com um laço próprio de quadros, usando o `requestAnimationFrame` origin
 | Abrir e fechar o card a cada 800 ms | 48,3 | 83 ms | 49 | 67 ms | 0 a 1 (51–56 ms) |
 
 **A20. Abrir e fechar o card é o único momento com quadros perdidos.** Com a CPU 4× mais lenta, a página cai para ~48 quadros/s e tem quadros de até 83 ms. O motivo provável é o `flip` (`navegacao.js:43–46`): ele mede o círculo duas vezes, uma antes e outra depois de movê-lo de lugar no DOM. Isso força o layout de toda a página e depois anima a troca. No uso normal, sem a CPU lenta, o problema não aparece. Fica só listado.
+
+# Correções (F6)
+
+Aprovados pelo dono em 2026-12-04: A1, A2, A3, A4, A6, A8, A9, A10, A15, A17, A18 e A19, um commit por achado. Ficam só listados: A5, A7, A16 e A20, porque mudam o que se vê, e A11 a A14, de risco baixo.
+
+| Achado | Commit | O que mudou | Prova |
+|---|---|---|---|
+| A1 | `bf87298` | Tolerância: um pixel só conta com desvio acima de 16/255, e o print falha acima de 0,05%. | Em 10 rodadas, o ruído ficou em até 548 px (0,025%). As falhas repetiam sempre os mesmos pixels, nas bordas de algumas letras da Instrument Sans. Sondas reprovadas: 1 px de deslocamento e a cor da borda do botão. |
+| A4 | `de6d2da` | CI em `ubuntu-26.04`. | Mesma imagem do último CI verde (20261129.15.1). |
+| A3 | `1e4c2b7` | `carregar_por_caminho.py` só com `RAIZ`. | `testar.sh` 15 OK. |
+| A2 | `2bddad5` | Esperas de estado (`entrou`, `parado`, `expect.poll`); testes de teclado, roda e `#ref7`. | Estragar o teclado, a roda ou o `#ref` deixa cada teste vermelho. |
+| A6 | `ff9e208` | `<html lang="pt-BR">` e `<meta charset="utf-8">`. | O axe não acusa mais `html-has-lang`. |
+| A15 | `2c36c11` | `scrollIntoView` segue `reduce`. | Teste novo, vermelho sem a correção. |
+| A8 | `50b8655` | Saem `.jump` e `.sub.hl`. Os seletores `data-theme` ficam para o botão de tema. | Referência sem diferença. |
+| A9 | `f1965c2` | Saem de `T` os campos `desc`, `vizEl`, `humor`, `busca` e `base`. | `T` depois da junção com `SUB` fica igual ao de antes. |
+| A10 | `7661a42` | Comentários em português e sem duplicata. | — |
+| A17 | `fc23413` | O círculo passa a `role="group"`. | O axe não acusa mais `nested-interactive`; teste novo. |
+| A18 | `a6fc64b` | No modo foco, o resto da página fica `inert`; o `#focus` vira diálogo modal com nome. | 40 Tabs sem sair do `#focus`; teste novo. |
+| A19 | `f098c7a` | `<main>`; no card, o nome vai de `h3` a `h2` e os subtítulos de `h4` a `h3`, com o mesmo CSS. | O axe só acusa o contraste (A16); teste novo. |
+
+- **Suíte depois do F6:** 32 testes (antes eram 8), ~70 s.
+- **Comparação estrita com a referência** (sem tolerância), na versão final: 2 de 3 rodadas deram 0 pixels de diferença. A outra repetiu os mesmos números do ruído do A1 (`inicio: 3004 px`).
