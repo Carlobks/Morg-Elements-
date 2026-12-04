@@ -1,4 +1,4 @@
-/* ---------- Circle ---------- */
+/* ---------- Círculo ---------- */
 const NS='http://www.w3.org/2000/svg';
 const P = (rad,deg)=>{const a=deg*Math.PI/180;return [rad*Math.sin(a), -rad*Math.cos(a)]};
 const R_OUT=206, R_IN=128;
@@ -7,7 +7,7 @@ const annulus=(a0,a1,r0,r1)=>{const [x0,y0]=P(r1,a0),[x1,y1]=P(r1,a1),[x2,y2]=P(
   return `M${x0},${y0}A${r1},${r1} 0 0 1 ${x1},${y1}L${x2},${y2}A${r0},${r0} 0 0 0 ${x3},${y3}Z`};
 const wedge=(a0,a1,rr)=>{const [x0,y0]=P(rr,a0),[x1,y1]=P(rr,a1);return `M0,0L${x0},${y0}A${rr},${rr} 0 0 1 ${x1},${y1}Z`};
 
-// Quadrants clockwise from top: colérico 0–90, melancólico 90–180, fleumático 180–270, sanguíneo 270–360
+// Quadrantes em sentido horário a partir do topo: colérico 0–90, melancólico 90–180, fleumático 180–270, sanguíneo 270–360
 const BREATH = {fogo:2.6, ar:3.8, agua:5.4, terra:7.2};
 const Q = [
   {t:T[1], a:0,   order:['Faísca','Fogo','Brasa']},
@@ -48,18 +48,18 @@ Q.forEach((q,qi)=>{
   });
 });
 
-// Sector dividers (between subtypes)
+// Divisórias dos setores (entre os subtipos)
 for(let a=0;a<360;a+=30){ if(a%90===0) continue;
   const [x0,y0]=P(R_IN,a),[x1,y1]=P(R_OUT,a);
   el('line',{x1:x0,y1:y0,x2:x1,y2:y1,class:'div draw',pathLength:1,style:`--d:${3.6+a/360*.6}s;--t:.6s`},gLines);
 }
-// Rings
+// Anéis
 el('circle',{r:R_OUT,class:'ring draw',pathLength:1,transform:'rotate(-90)',style:'--d:.1s;--t:1.8s'},gLines);
 el('circle',{r:R_IN,class:'ring draw',pathLength:1,transform:'rotate(-90)',style:'--d:1.7s;--t:1.2s;stroke-width:1.1'},gLines);
-// Axes
+// Eixos
 el('line',{x1:0,y1:-238,x2:0,y2:238,class:'axis draw',pathLength:1,style:'--d:1.2s;--t:1.1s'},gLines);
 el('line',{x1:-238,y1:0,x2:238,y2:0,class:'axis draw',pathLength:1,style:'--d:1.4s;--t:1.1s'},gLines);
-// Axis labels
+// Rótulos dos eixos
 const ax=[['Expansivos',0,-252,0],['Não expansivos',0,262,0],['Marcados',252,0,90],['Não marcados',-252,0,-90]];
 ax.forEach(([t,x,y,rot],i)=>{
   el('text',{x,y,'text-anchor':'middle','dominant-baseline':'middle',class:'axl fade',transform:`rotate(${rot} ${x} ${y})`,'data-cx':x,'data-cy':y,'data-base':rot,style:`--d:${5.2+i*.15}s`},gLab).textContent=t;
@@ -117,7 +117,6 @@ const FX = {
       const g=ctx.createLinearGradient(p.x-p.len,0,p.x,0);g.addColorStop(0,'transparent');g.addColorStop(1,col);ctx.strokeStyle=g;ctx.stroke()}
   }
 };
-/* Mesmo efeito, mais fraco, na coluna do círculo (só com um card aberto) */
 /* Mesmo efeito, mais fraco, na coluna do círculo (só com um card aberto).
    Cada subtipo muda alguns parâmetros da base, puxados pelo vizinho; a troca é suave. */
 const SUBFX={

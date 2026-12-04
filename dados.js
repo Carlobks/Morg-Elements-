@@ -260,7 +260,7 @@ T.forEach(t=>{
   </article>`);
 });
 
-/* ---------- References ---------- */
+/* ---------- Referências ---------- */
 document.getElementById('refs').innerHTML = REFS.map((x,i)=>
   `<li id="ref${i+1}"><span class="n">${i+1}</span><span>${x[0]}<span class="use">Uso: ${x[1]}</span><span class="pill ${x[2]}">${x[3]}</span></span></li>`).join('');
 

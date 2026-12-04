@@ -1,4 +1,4 @@
-/* Layout: circle as the opening act, then four element columns, then the sources behind them. */
+/* Layout: o círculo abre a página; os cards aparecem ao lado dele, no modo foco; as fontes ficam nos painéis. */
 :root{
   --bg:#eef0f2; --surface:#f8f9fa; --fg:#1b1f26; --muted:#5b6370; --line:#c9ced6;
   --fogo:#cf4f27; --ar:#8a7fd0; --agua:#2b7aa3; --terra:#8a6d3b;
@@ -59,7 +59,7 @@ header.hero h1.brand{font-family:var(--mono);font-size:12.5px;font-weight:500;le
 .btn{font:500 13px var(--body);color:var(--fg);background:var(--surface);border:1px solid var(--line);border-radius:999px;padding:7px 16px;cursor:pointer}
 .btn:hover{border-color:var(--fg)}
 
-/* Animation: only while .play is on the svg, so the resting state is always complete */
+/* Animação: só enquanto o svg tem .play, para o estado parado estar sempre completo */
 .play .draw{stroke-dasharray:1;stroke-dashoffset:1;animation:draw var(--t,1.4s) cubic-bezier(.6,.05,.3,1) var(--d,0s) forwards}
 .play .fade{opacity:0;animation:fade .9s ease var(--d,0s) forwards}
 .play .grow{opacity:0;transform:scale(.6);transform-origin:0 0;animation:grow 1s cubic-bezier(.2,.8,.2,1) var(--d,0s) forwards}
