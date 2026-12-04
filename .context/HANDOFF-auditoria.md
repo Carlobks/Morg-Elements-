@@ -3,9 +3,11 @@
 ## Objetivo
 
 Auditar o projeto, guardar os testes e pôr as barreiras do Morg-laws, sem mudar visual, texto nem organização do texto.
-Passo em curso: F0 a F3 feitos; próximo, F4 (auditoria do código), que pede o «sim» do dono. Plano: `docs/planos/0001-auditoria.md`.
+Passo em curso: F0 a F4 feitos; próximo, F5 (leaks e desempenho), que pede o «sim» do dono. Plano: `docs/planos/0001-auditoria.md`.
 
-## Estado verificado (2026-11-25, ramo claude/temperamentos-elementos-qtbc9x)
+## Estado verificado (2026-12-04, ramo cbks/inspiring-albattani-nn7w27)
+
+O trabalho seguiu no ramo `cbks/inspiring-albattani-nn7w27`, que partiu de `ed207f9` (fim do ramo claude/temperamentos-elementos-qtbc9x, PR 1). F4: `a291a01` (o teste de referência grava os prints diferentes em `test-results/`) e `92a59ea` (relatório `docs/auditoria-2026-11-25.md`: 19 achados, 2113 de 2113 linhas). Nesta sessão: `scripts/testar.sh` 15 OK, `npm test` 8 passed, gitleaks sem achados.
 
 Referência visual: `a1e33ad` (versão 10 do artifact https://claude.ai/artifact/SGPyWPBjHribgfeVFXvZsJ). Divisão do F2: `55a9635`. Barreiras do F3: `85ffc2d` e `cb48ea8`. CI no GitHub verde em `cb48ea8` e no commit seguinte (jobs `testar`, com os 8 testes do navegador, e `segredos`); vermelho só em `85ffc2d` (Python 3.11.9). O artifact publicado é idêntico ao `index.html` de `a1e33ad` (conferido por `diff`; só uma linha em branco do invólucro); não foi republicado depois da divisão (isso é o F7).
 
@@ -16,7 +18,8 @@ Referência visual: `a1e33ad` (versão 10 do artifact https://claude.ai/artifact
 | `dados.js` | limpo | 266 linhas: `EL`, `slug`, `ICO`, `icon`, `r`, `T`, `SUB`, `REFS`, montagem dos cards e da lista de fontes. |
 | `efeitos.js` | limpo | 251 linhas: desenho do círculo (`Q`, `play`), revelação (`reduce`, `rvIO`), `FX`, `SUBFX`, `colFx`, `fxList`, `loop`, `kick`. |
 | `navegacao.js` | limpo | 95 linhas: `SEQ`, `show`, `enter`, `leave`, `stepBy`, gestos, `openPanel`, `goRef`. |
-| `docs/planos/0001-auditoria.md` | limpo | F0 a F3 marcados; F4 com o teste intermitente; seções «Para depois da auditoria» e «Depois do plano: projeto público, com uma release». |
+| `docs/auditoria-2026-11-25.md` | limpo | Relatório do F4: cobertura e achados A1 a A19, cada um com arquivo e linha. |
+| `docs/planos/0001-auditoria.md` | limpo | F0 a F4 marcados; F4 com o teste intermitente; seções «Para depois da auditoria» e «Depois do plano: projeto público, com uma release». |
 | `package.json`, `playwright.config.js`, `tests/e2e/*` | limpo | Os testes do F1 (ver o plano). |
 | `.githooks/` | limpo | F3 (`85ffc2d`): pre-commit (lista negra, `scripts/testar.sh`; identidade comentada), commit-msg (`tipo(área): …`), pre-push (`testar.sh`, `npm test`, gitleaks, npm audit). Ligado com `git config core.hooksPath .githooks` (config local: refazer em cada clone). |
 | `scripts/portoes/`, `scripts/testar.sh` | limpo | Portões do Morg-laws sem mudança; `testar.sh` roda `tests/test_*.py` (15 testes, ~0,1 s). |
@@ -28,11 +31,7 @@ Prova do F2: os cinco arquivos juntados de volta (com `<style>`/`<script>` no lu
 
 Sondas do F3 (numa cópia descartável): recusados no commit o e-mail pessoal, o caminho `/home/<conta>`, o arquivo de 501 linhas (500 passa), o CRLF, o hash inexistente no handoff e a mensagem fora do formato; recusado no push um token `ghp_` falso (`leaks found: 1`). gitleaks 8.30.1 em todo o histórico: `no leaks found`. Instalado em `~/.local/bin` (sha256 conferido); numa sessão nova, reinstalar.
 
-Teste intermitente: o pre-push do F3 falhou uma vez e o `npm test` seguinte também, só `[pc-claro] igual à referência`:
-```
-"inicio: 604 px", "foco-Faísca: 335 px", … "painel-fontes: 389 px"
-```
-Isolado (3×) e em 5 rodadas inteiras depois, passou. No push do fim do dia falhou de novo, desta vez `[celular-escuro] igual à referência` (19 linhas de diferença), então não é só o pc-claro. Os prints da falha não ficam em `test-results/` (só o `error-context.md`): o `attach` do teste não grava arquivo. Causa não achada; vai para o F4.
+Teste intermitente (A1 do relatório): em 11 rodadas, 2 falhas (pc-claro, só `painel-fontes`, desvio máximo 1/255; celular-escuro, os 17 prints, quase tudo entre 1 e 7/255 nas bordas das letras). É o Chromium desenhando o texto de outro jeito sob carga (8 páginas ao mesmo tempo), não a página. Os prints da falha ficaram no scratchpad da sessão, que some; refazer com a mesma repetição se for preciso.
 
 ## Decisões e porquê
 
@@ -45,9 +44,12 @@ Isolado (3×) e em 5 rodadas inteiras depois, passou. No push do fim do dia falh
 - Do dono: no fim do plano, o projeto fica público com uma release (plano, seção «Depois do plano»): ver o que falta criar, um README bonito e cuidado com os dados pessoais.
 - Técnica (F3): o tamanho dos arquivos sem linha de base (nenhum arquivo passa de 500 linhas); dos testes de docs, só planos e handoffs (o projeto não tem `docs/README.md`).
 - Regras que continuam: repositório público, nada pessoal; só fontes primárias; nada se altera sem o «sim» do dono.
+- Do dono (2026-12-04): a correção do A1 é a opção 1, tolerância na comparação (ignorar desvio pequeno de cor e aceitar poucos pixels acima). Fica para o F6, um commit.
 
 ## Descartado
 
+- Causa do teste intermitente = partículas sorteadas de novo pelo `ResizeObserver`: no print `inicio` os canvas medem 0×0 e não há sorteio.
+- Causa = transição da borda do `.tg`: desvio de 1/255 é ruído, não meia transição.
 - Abrir textos clássicos (archive.org etc.): rede bloqueada, dono recusou liberar.
 - Print com `fullPage: true`: canvas saem vazios.
 - Guardar prints PNG no repositório como referência: desnecessário, o teste renderiza o clone de `a1e33ad` na hora.
@@ -59,6 +61,6 @@ Isolado (3×) e em 5 rodadas inteiras depois, passou. No push do fim do dia falh
 
 ## Próximos passos
 
-1. Sessão nova (o container é outro): `git config core.hooksPath .githooks` (sem isto os hooks ficam desligados); `npm ci`; reinstalar o gitleaks 8.30.1 em `~/.local/bin` com o sha256 do `.github/workflows/ci.yml`; reclonar o Morg-laws só para leitura se for preciso. Conferir com `sh scripts/testar.sh` (15 OK) e `npm test` (8 passed).
-2. Pedir o «sim» do dono para o F4 (auditoria do código, em partes de ~120 linhas, relatório em `docs/auditoria-2026-11-25.md`), começando pelo teste intermitente (pc-claro e celular-escuro): primeiro fazer o `referencia.spec.js` gravar os prints diferentes em arquivo (referência e trabalho), depois repetir a suíte até falhar e olhar os dois.
-3. F5 a F7 conforme o plano; depois, o plano da publicação com release.
+1. Sessão nova: `git config core.hooksPath .githooks`; `npm ci`; reinstalar o gitleaks 8.30.1 em `~/.local/bin` com o sha256 do `.github/workflows/ci.yml`. Conferir com `sh scripts/testar.sh` (15 OK) e `npm test` (8 passed).
+2. Pedir o «sim» do dono para o F5 (leaks e desempenho, plano).
+3. F6: só os achados que o dono aprovar do relatório, um por commit; o A1 (tolerância) já está aprovado. Depois F7 e o plano da publicação com release.
