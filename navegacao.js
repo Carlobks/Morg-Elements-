@@ -4,6 +4,8 @@ const body=document.body, stage=document.querySelector('.stage'), fcirc=document
       focusEl=document.getElementById('focus'), fpanel=document.getElementById('fpanel'),
       rotG=document.getElementById('rot'), selPath=document.getElementById('selpath'), fsr=document.getElementById('fsr');
 const labs=[...gLab.querySelectorAll('text')];
+// No modo foco, o resto da página fica inert: o Tab e o leitor de tela não saem do card (A18).
+const fora=[...body.children].filter(n=>n!==focusEl&&n.tagName!=='SCRIPT');
 const SEQ=[]; Q.forEach((q,qi)=>q.order.forEach((nm,si)=>SEQ.push([qi,si])));
 const touchy=matchMedia('(pointer: coarse)').matches;
 document.getElementById('hint').innerHTML = touchy
@@ -49,6 +51,7 @@ function enter(qi,si){
     lastFocus=document.activeElement;
     svg.classList.remove('play'); clearTimeout(aliveT); svg.classList.add('alive');   // a entrada não se repete
     flip(()=>{focusEl.hidden=false; fcirc.insertBefore(svg,document.getElementById('hint')); body.classList.add('focus')});
+    fora.forEach(n=>n.inert=true);
     history.pushState({focus:1},'');
     document.getElementById('back').focus({preventScroll:true});
   }
@@ -56,6 +59,7 @@ function enter(qi,si){
 }
 function leave(fromPop){
   if(!body.classList.contains('focus')) return;
+  fora.forEach(n=>n.inert=false);
   flip(()=>{stage.insertBefore(svg,stage.firstChild); body.classList.remove('focus'); focusEl.hidden=true});
   colFx.off(); cur=null; selPath.setAttribute('d',''); sectors.forEach(p=>p.classList.remove('dim')); turnTo(0);
   if(!fromPop && history.state && history.state.focus) history.back();

@@ -101,8 +101,8 @@
 
 </div>
 
-<div id="focus" hidden>
-  <div id="fcirc" aria-label="Círculo: deslize para cima ou para baixo para trocar de subtipo, para a direita para voltar">
+<div id="focus" role="dialog" aria-modal="true" aria-labelledby="ftitle" hidden>
+  <div id="fcirc" role="group" aria-label="Círculo: deslize para cima ou para baixo para trocar de subtipo, para a direita para voltar">
     <canvas id="colfx" aria-hidden="true"></canvas>
     <button class="fback" id="back" type="button" aria-label="Voltar ao círculo"><span class="arr" aria-hidden="true">←</span><span>Voltar</span></button>
     <p class="fhint" id="hint"></p>
@@ -110,7 +110,7 @@
   <div id="fpanel">
     <p class="sr" id="fsr" aria-live="polite"></p>
     <div class="cols" id="cols"></div>
-    <div class="fintro"><p class="eyebrow">Os quatro elementos</p><h2>Os temperamentos e seus subtipos</h2><p class="lead">Cada temperamento tem uma base e três formas. A do centro é neutra e as outras duas se inclinam para um vizinho. O subtipo deseja algo do vizinho, mas a pessoa precisa lembrar sempre da sua base.</p></div>
+    <div class="fintro"><p class="eyebrow">Os quatro elementos</p><h2 id="ftitle">Os temperamentos e seus subtipos</h2><p class="lead">Cada temperamento tem uma base e três formas. A do centro é neutra e as outras duas se inclinam para um vizinho. O subtipo deseja algo do vizinho, mas a pessoa precisa lembrar sempre da sua base.</p></div>
   </div>
 </div>
 
