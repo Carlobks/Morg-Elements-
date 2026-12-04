@@ -23,45 +23,45 @@ const icon = s => `<svg class="ico" viewBox="0 0 32 32" fill="none" stroke="curr
 const r = n => `<sup class="r"><a href="#ref${n}">${n}</a></sup>`;
 
 const T = [
- {id:'sanguineo', nome:'Sanguíneo', el:'ar', elNome:'Ar', eixos:['Expansivo','Não marcado'], humor:'Sangue', quali:'Quente e úmido', est:'Primavera', oposto:'Melancólico',
+ {id:'sanguineo', nome:'Sanguíneo', el:'ar', elNome:'Ar', eixos:['Expansivo','Não marcado'], quali:'Quente e úmido', est:'Primavera', oposto:'Melancólico',
   resumo:'Vive o presente. É tocado com facilidade e intensidade, mas as impressões passam rápido. Abre-se ao mundo e não guarda por muito tempo o que sentiu.',
   age:['Puxa conversa com desconhecidos e anima o ambiente.','Promete com sinceridade no momento e pode esquecer depois.','Fica chateado e, uma hora depois, já passou.','Começa projetos com entusiasmo e se cansa quando viram rotina.'],
   forcas:'Otimismo, sociabilidade, perdão fácil, criatividade.', atencao:'Inconstância, superficialidade, dificuldade de concluir.',
   fontes:`Temperamento do sentimento para Kant${r(7)}; fraco e rápido para Wundt${r(8)}; corpo astral predominante para Steiner${r(9)}.`,
   subs:[
-   {nome:'Brisa', viz:'fleumatico', vizNome:'Fleumático', vizEl:'agua', desc:'Sanguíneo suavizado. Gentil, conciliador, alegre sem barulho.', busca:'A calma e a constância do fleumático.', base:'Continua precisando de gente e de movimento. Se se acomodar demais, a leveza vira dispersão.'},
-   {nome:'Ar', desc:'O sanguíneo puro: leve, comunicativo, curioso e sempre em movimento.'},
-   {nome:'Vento', viz:'colerico', vizNome:'Colérico', vizEl:'fogo', desc:'Sanguíneo com direção e força. Lidera pelo carisma e mobiliza pessoas.', busca:'A determinação e a capacidade de realizar do colérico.', base:'Sua força é a alegria, não o domínio. Quando quer se impor, atropela os outros e perde o que tem de melhor.'}
+   {nome:'Brisa', viz:'fleumatico', vizNome:'Fleumático'},
+   {nome:'Ar'},
+   {nome:'Vento', viz:'colerico', vizNome:'Colérico'}
   ]},
- {id:'colerico', nome:'Colérico', el:'fogo', elNome:'Fogo', eixos:['Expansivo','Marcado'], humor:'Bile amarela', quali:'Quente e seco', est:'Verão', oposto:'Fleumático',
+ {id:'colerico', nome:'Colérico', el:'fogo', elNome:'Fogo', eixos:['Expansivo','Marcado'], quali:'Quente e seco', est:'Verão', oposto:'Fleumático',
   resumo:'Vive para agir. Sente com força e reage rápido. Vai para fora e é atingido com intensidade pelo que encontra.',
   age:['Assume o comando quando ninguém decide.','Fala direto, às vezes de forma dura.','Irrita-se com lentidão e incompetência.','Define uma meta e faz o que for preciso para alcançá-la.'],
   forcas:'Liderança, coragem, iniciativa, praticidade.', atencao:'Impaciência, ira, orgulho, pouca escuta.',
   fontes:`Temperamento da atividade, que se inflama depressa, para Kant${r(7)}; forte e rápido para Wundt${r(8)}; o eu predominante para Steiner${r(9)}.`,
   subs:[
-   {nome:'Faísca', viz:'sanguineo', vizNome:'Sanguíneo', vizEl:'ar', desc:'Colérico mais leve e rápido. Inflama os outros com entusiasmo; é persuasivo e espontâneo.', busca:'A leveza e a simpatia do sanguíneo.', base:'Seu valor está em concluir. Sem a vontade firme, vira fogo de palha: começa tudo e termina pouco.'},
-   {nome:'Fogo', desc:'O colérico puro: decidido, prático, intenso e voltado para o resultado.'},
-   {nome:'Brasa', viz:'melancolico', vizNome:'Melancólico', vizEl:'terra', desc:'Fogo contido e duradouro. Planeja, aprofunda e exige qualidade.', busca:'A profundidade e o rigor do melancólico.', base:'Nasceu para agir. Se ficar só planejando e remoendo, o calor vira ressentimento guardado.'}
+   {nome:'Faísca', viz:'sanguineo', vizNome:'Sanguíneo'},
+   {nome:'Fogo'},
+   {nome:'Brasa', viz:'melancolico', vizNome:'Melancólico'}
   ]},
- {id:'melancolico', nome:'Melancólico', el:'terra', elNome:'Terra', eixos:['Não expansivo','Marcado'], humor:'Bile negra', quali:'Frio e seco', est:'Outono', oposto:'Sanguíneo',
+ {id:'melancolico', nome:'Melancólico', el:'terra', elNome:'Terra', eixos:['Não expansivo','Marcado'], quali:'Frio e seco', est:'Outono', oposto:'Sanguíneo',
   resumo:'Vive para dentro. As impressões demoram a entrar e, quando entram, ficam. Reflete muito e guarda por muito tempo o que sente.',
   age:['Pensa antes de falar e repassa as conversas depois.','Vê primeiro os riscos e os problemas de um plano.','Demora a confiar, mas quando confia é para sempre.','Busca perfeição e sentido no que faz e sofre quando não encontra.'],
   forcas:'Profundidade, sensibilidade, fidelidade, senso de detalhe e de beleza.', atencao:'Pessimismo, autocrítica excessiva, retraimento, rancor.',
   fontes:`Temperamento do sentimento, que leva tudo a sério, para Kant${r(7)}; forte e lento para Wundt${r(8)}; ligado a pessoas de destaque nos <i>Problemas</i>${r(4)}; corpo físico predominante para Steiner${r(9)}.`,
   subs:[
-   {nome:'Pedra', viz:'colerico', vizNome:'Colérico', vizEl:'fogo', desc:'Firme, exigente e persistente. Transforma reflexão em ação.', busca:'A força de decisão do colérico.', base:'A sensibilidade é o seu centro. Endurecido demais, fica frio, crítico e inflexível.'},
-   {nome:'Terra', desc:'O melancólico puro: profundo, reflexivo, fiel e idealista.'},
-   {nome:'Argila', viz:'fleumatico', vizNome:'Fleumático', vizEl:'agua', desc:'Moldável, gentil e pacífico.', busca:'A paz e a leveza do fleumático: não carregar tudo tão a fundo.', base:'Continua sendo um melancólico: sente fundo e guarda o que sente. Fingir indiferença só empurra a tristeza para baixo. Precisa dar nome ao que sente.'}
+   {nome:'Pedra', viz:'colerico', vizNome:'Colérico'},
+   {nome:'Terra'},
+   {nome:'Argila', viz:'fleumatico', vizNome:'Fleumático'}
   ]},
- {id:'fleumatico', nome:'Fleumático', el:'agua', elNome:'Água', eixos:['Não expansivo','Não marcado'], humor:'Fleuma', quali:'Frio e úmido', est:'Inverno', oposto:'Colérico',
+ {id:'fleumatico', nome:'Fleumático', el:'agua', elNome:'Água', eixos:['Não expansivo','Não marcado'], quali:'Frio e úmido', est:'Inverno', oposto:'Colérico',
   resumo:'Vive em equilíbrio. Demora a se mover, mas é constante. Não se impõe e não se abala com facilidade.',
   age:['Mantém a calma quando todos se agitam.','Ouve mais do que fala e solta comentários de humor seco.','Evita conflitos e cede para manter a paz.','Adia decisões e resiste em silêncio quando pressionado.'],
   forcas:'Paciência, estabilidade, diplomacia, confiabilidade.', atencao:'Indolência, indecisão, teimosia passiva, falta de entusiasmo.',
   fontes:`Temperamento da atividade, lento para se mover mas persistente, para Kant${r(7)}; fraco e lento para Wundt${r(8)}; corpo etérico predominante para Steiner${r(9)}.`,
   subs:[
-   {nome:'Gelo', viz:'melancolico', vizNome:'Melancólico', vizEl:'terra', desc:'Mais rígido do que o fleumático costuma ser. Reservado, metódico e teimoso.', busca:'A ordem e a profundidade do melancólico.', base:'Sua natureza é fluir. Congelado, fecha-se e fica frio com os outros.'},
-   {nome:'Água', desc:'O fleumático puro: sereno, paciente e adaptável.'},
-   {nome:'Vapor', viz:'sanguineo', vizNome:'Sanguíneo', vizEl:'ar', desc:'Calma que se expande. Mais sociável, bem-humorado e leve.', busca:'A expansão e a alegria do sanguíneo.', base:'Sua força é a estabilidade. Espalhado demais, evapora e some das responsabilidades.'}
+   {nome:'Gelo', viz:'melancolico', vizNome:'Melancólico'},
+   {nome:'Água'},
+   {nome:'Vapor', viz:'sanguineo', vizNome:'Sanguíneo'}
   ]}
 ];
 
