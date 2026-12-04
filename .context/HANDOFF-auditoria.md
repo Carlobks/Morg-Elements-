@@ -3,7 +3,7 @@
 ## Objetivo
 
 Auditar o projeto, guardar os testes e pôr as barreiras do Morg-laws, sem mudar visual, texto nem organização do texto.
-Passo em curso: F0 a F4 feitos; próximo, F5 (leaks e desempenho), que pede o «sim» do dono. Plano: `docs/planos/0001-auditoria.md`.
+Passo em curso: F0 a F4 feitos; em curso, F5 (leaks e desempenho), já aprovado pelo dono. Plano: `docs/planos/0001-auditoria.md`.
 
 ## Estado verificado (2026-12-04, ramo cbks/inspiring-albattani-nn7w27)
 
@@ -44,6 +44,7 @@ Teste intermitente (A1 do relatório): em 11 rodadas, 2 falhas (pc-claro, só `p
 - Do dono: no fim do plano, o projeto fica público com uma release (plano, seção «Depois do plano»): ver o que falta criar, um README bonito e cuidado com os dados pessoais.
 - Técnica (F3): o tamanho dos arquivos sem linha de base (nenhum arquivo passa de 500 linhas); dos testes de docs, só planos e handoffs (o projeto não tem `docs/README.md`).
 - Regras que continuam: repositório público, nada pessoal; só fontes primárias; nada se altera sem o «sim» do dono.
+- Do dono (2026-12-04): «sim» para o F5.
 - Do dono (2026-12-04): a correção do A1 é a opção 1, tolerância na comparação (ignorar desvio pequeno de cor e aceitar poucos pixels acima). Fica para o F6, um commit.
 
 ## Descartado
@@ -61,6 +62,6 @@ Teste intermitente (A1 do relatório): em 11 rodadas, 2 falhas (pc-claro, só `p
 
 ## Próximos passos
 
-1. Sessão nova: `git config core.hooksPath .githooks`; `npm ci`; reinstalar o gitleaks 8.30.1 em `~/.local/bin` com o sha256 do `.github/workflows/ci.yml`. Conferir com `sh scripts/testar.sh` (15 OK) e `npm test` (8 passed).
-2. Pedir o «sim» do dono para o F5 (leaks e desempenho, plano).
-3. F6: só os achados que o dono aprovar do relatório, um por commit; o A1 (tolerância) já está aprovado. Depois F7 e o plano da publicação com release.
+1. F5 (plano, `docs/planos/0001-auditoria.md`): com Playwright e CDP, em scripts fora do repositório (scratchpad), abrir e fechar o card 100 vezes e trocar de subtipo 300 vezes (`enter`/`leave`/`stepBy` de `navegacao.js`). Medir o heap depois do coletor de lixo, os laços `requestAnimationFrame` ativos com a página parada (`colFx.raf`, `raf` de `efeitos.js:238`), os listeners e os timers; depois, quadros por segundo e tarefas longas com a CPU 4× mais lenta. Anotar os números numa seção nova do `docs/auditoria-2026-11-25.md`.
+2. Se o container for outro: `git config core.hooksPath .githooks`; `npm ci`; reinstalar o gitleaks 8.30.1 em `~/.local/bin` com o sha256 do `.github/workflows/ci.yml`; conferir com `sh scripts/testar.sh` (15 OK) e `npm test` (8 passed).
+3. F6: só os achados que o dono aprovar do relatório, um por commit; o A1 (tolerância) já está aprovado. Depois o F7 e o plano da publicação com release.
