@@ -1,6 +1,6 @@
 # Auditoria do código (F4)
 
-Plano: `docs/planos/0001-auditoria.md`. Aqui só há achados, sem nota única. Nada foi corrigido: as correções são o F6, uma por commit, só com o «sim» do dono. Achados visuais ficam só listados.
+Plano: `docs/planos/0001-auditoria.md`. Aqui só há achados, sem nota única. Nada foi corrigido: as correções são o F6, uma por commit, só com o «sim» do dono. Achados visuais ficam só listados. F5 no fim.
 
 ## Cobertura
 
@@ -89,3 +89,41 @@ Medições: gitleaks 8.30.1 em todo o histórico (29 commits): `no leaks found`.
 **A18. O modo foco não segura o foco do teclado.** Medido: com o card do Fogo aberto, o 19.º Tab sai do `#focus` e vai para «Rever a animação» e para os dois botões de painel, escondidos atrás da sobreposição. O `#focus` (`index.html:102`) não tem `role="dialog"` nem `aria-modal`. O `aria-label` do `#fcirc` (`:103`) fica num `div` sem papel, e os leitores de tela o ignoram.
 
 **A19. Estrutura.** Não há `<main>`: o axe acusa `landmark-one-main` e `region` (moderados) para a legenda e os painéis. No modo foco, o `h3` do card vem antes do `h2` da introdução (`heading-order`, moderado), porque `.fintro` fica depois de `#cols` (`index.html:110–111`).
+
+# Vazamentos e desempenho (F5)
+
+## Como se mediu
+
+Um script com Playwright 1.63.0 e CDP, fora do repositório, em Chromium headless e com o movimento normal (sem o modo reduzido dos testes). Foram dois modos de tela, um de cada vez: pc 1300×850 e celular (Pixel 5), ambos escuros. Antes de carregar a página, o script embrulha `requestAnimationFrame`, `setTimeout` e `setInterval` para contar os pendentes. Os listeners e os nós vêm do `Performance.getMetrics`, e o heap é medido depois de dois `HeapProfiler.collectGarbage`. O card abre e fecha por `enter`/`leave`, e o subtipo troca por `stepBy` (`navegacao.js`); não se usou toque nem teclado de verdade. Cada medida espera 1,5 s parada.
+
+Uma rodada tem 100 aberturas e fechamentos do card (40 ms entre cada passo) e 300 trocas de subtipo (16 ms entre cada uma), com o card aberto. Foram feitas 5 rodadas.
+
+## Antes e depois do estresse (pc; o celular dá o mesmo, ±0,02 MB)
+
+| Momento | Heap (MB) | Nós | Listeners | rAF pendentes | Timers | Animações |
+|---|---|---|---|---|---|---|
+| Início, parado | 0,85 | 2009 | 46 | 0 | 0 | 56 |
+| Após 100× abrir/fechar | 1,17 | 2010 | 46 | 0 | 0 | 8 |
+| Após 300× trocar subtipo, card aberto | 1,27 | 2012 | 46 | 2 | 0 | 12 |
+| Após fechar | 1,22 | 2010 | 46 | 0 | 0 | 8 |
+| Após a 2.ª rodada | 1,29 | 2010 | 46 | 0 | 0 | 8 |
+| Após a 5.ª rodada | 1,32 | 2010 | 46 | 0 | 0 | 8 |
+
+- **Heap estável:** a 1.ª rodada sobe 0,32 MB, que é o código compilado e os caches do primeiro uso. Da 2.ª à 5.ª, a variação é de 0,01 a 0,03 MB por rodada.
+- **Sem vazamento:** os listeners ficam em 46 e os nós voltam a 2010. Não há timer nem intervalo pendente.
+- **Laços:** com a página parada, nenhum `requestAnimationFrame` fica ativo. Com o card aberto há 2: o `colFx` e o laço dos canvas dos cards (`efeitos.js:239`). Ao fechar, os dois param.
+- **Animações:** as 56 do início são as da entrada do círculo, que ficam guardadas no estado final. Caem para 8 quando o modo foco tira a classe `play`.
+
+## Quadros por segundo com a CPU 4× mais lenta
+
+Medido com um laço próprio de quadros, usando o `requestAnimationFrame` original, e com o `PerformanceObserver` de `longtask`. O headless limita tudo a 60 quadros/s e desenha sem GPU.
+
+| Situação (4 s) | pc: quadros/s | pc: pior quadro | celular: quadros/s | celular: pior quadro | Tarefas longas |
+|---|---|---|---|---|---|
+| Página inicial, parada | 60 | 17 ms | 60 | 17 ms | 0 |
+| Entrada do círculo («Rever a animação», 6,5 s) | 60 | 17 ms | 60 | 17 ms | 0 |
+| Card aberto (ar, fogo, terra, água) | 59,8 a 60,3 | 17 a 33 ms | 59,2 a 60,3 | 17 a 33 ms | 0 |
+| Trocar subtipo a cada 400 ms | 52,7 | 34 ms | 55,1 | 50 ms | 0 |
+| Abrir e fechar o card a cada 800 ms | 48,3 | 83 ms | 49 | 67 ms | 0 a 1 (51–56 ms) |
+
+**A20. Abrir e fechar o card é o único momento com quadros perdidos.** Com a CPU 4× mais lenta, a página cai para ~48 quadros/s e tem quadros de até 83 ms. O motivo provável é o `flip` (`navegacao.js:43–46`): ele mede o círculo duas vezes, uma antes e outra depois de movê-lo de lugar no DOM. Isso força o layout de toda a página e depois anima a troca. No uso normal, sem a CPU lenta, o problema não aparece. Fica só listado.
