@@ -31,7 +31,7 @@ Prova do F2: os cinco arquivos juntados de volta (com `<style>`/`<script>` no lu
 
 Sondas do F3 (numa cópia descartável): recusados no commit o e-mail pessoal, o caminho `/home/<conta>`, o arquivo de 501 linhas (500 passa), o CRLF, o hash inexistente no handoff e a mensagem fora do formato; recusado no push um token `ghp_` falso (`leaks found: 1`). gitleaks 8.30.1 em todo o histórico: `no leaks found`. Instalado em `~/.local/bin` (sha256 conferido); numa sessão nova, reinstalar.
 
-Teste intermitente (A1 do relatório): em 11 rodadas, 2 falhas (pc-claro, só `painel-fontes`, desvio máximo 1/255; celular-escuro, os 17 prints, quase tudo entre 1 e 7/255 nas bordas das letras). É o Chromium desenhando o texto de outro jeito sob carga (8 páginas ao mesmo tempo), não a página. Os prints da falha ficaram no scratchpad da sessão, que some; refazer com a mesma repetição se for preciso.
+Teste intermitente (A1 do relatório): em 11 rodadas, 2 falhas (pc-claro, só `painel-fontes`, desvio máximo 1/255; celular-escuro, os 17 prints, quase tudo entre 1 e 7/255 nas bordas das letras). É o Chromium desenhando o texto de outro jeito sob carga (8 páginas ao mesmo tempo), não a página. Depois do F4, o pre-push falhou 2 vezes seguidas pelo A1 (celular-claro: 17 prints, `inicio: 3004 px`, desvio máximo 97/255; depois celular-escuro), e os commits do handoff ficaram sem push (rodar `git status -sb` para ver quantos). Os prints da falha ficaram no scratchpad da sessão, que some; refazer com a mesma repetição se for preciso.
 
 ## Decisões e porquê
 
