@@ -66,16 +66,23 @@ async function estados(browser,url,opcoes){
   await ctx.close();
   return {prints,txt,errs,rolagem}}
 
-// Conta os pixels diferentes entre dois PNG (-1 se o tamanho muda).
+// Tolerância (A1 da auditoria): sob carga, o Chromium desenha as bordas de algumas letras de outro jeito.
+// Medido em 10 rodadas da suíte: até 548 px acima de 16/255 num print de celular (0,025%).
+const LIMIAR_COR=16;      // desvio de canal (0–255) abaixo do qual o pixel conta como igual
+const LIMITE_PX=0.0005;   // fração dos pixels que pode passar do limiar (0,05%)
+
+// Conta os pixels com desvio acima de LIMIAR_COR em algum canal; devolve {n,total} ou {n:-1} se o tamanho muda.
 async function difPx(p,a,b){
-  if(a.equals(b))return 0;
-  return p.evaluate(async([a,b])=>{
+  if(a.equals(b))return {n:0,total:1};
+  return p.evaluate(async([a,b,lim])=>{
     const ld=async s=>{const i=new Image();i.src='data:image/png;base64,'+s;await i.decode();return i};
     const [x,y]=await Promise.all([ld(a),ld(b)]);
-    if(x.width!==y.width||x.height!==y.height)return -1;
+    if(x.width!==y.width||x.height!==y.height)return {n:-1,total:0};
     const px=i=>{const c=new OffscreenCanvas(i.width,i.height).getContext('2d');c.drawImage(i,0,0);
-      return new Uint32Array(c.getImageData(0,0,i.width,i.height).data.buffer)};
-    const [d1,d2]=[px(x),px(y)];let n=0;for(let k=0;k<d1.length;k++)if(d1[k]!==d2[k])n++;return n},
-    [a.toString('base64'),b.toString('base64')])}
+      return c.getImageData(0,0,i.width,i.height).data};
+    const [d1,d2]=[px(x),px(y)];let n=0;
+    for(let k=0;k<d1.length;k+=4)for(let c=0;c<4;c++)if(Math.abs(d1[k+c]-d2[k+c])>lim){n++;break}
+    return {n,total:d1.length/4}},
+    [a.toString('base64'),b.toString('base64'),LIMIAR_COR])}
 
-module.exports={MODOS,SEMENTE,REF_COMMIT,REF_DIR,URL_TRABALHO,URL_REF,vigiaErros,esperaFontes,texto,estados,difPx};
+module.exports={MODOS,SEMENTE,REF_COMMIT,REF_DIR,URL_TRABALHO,URL_REF,vigiaErros,esperaFontes,texto,estados,difPx,LIMITE_PX};
