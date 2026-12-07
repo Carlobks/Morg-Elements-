@@ -3,7 +3,7 @@
 ## Objetivo
 
 Auditar o projeto, guardar os testes e pôr as barreiras do Morg-laws, sem mudar visual, texto nem organização do texto.
-Passo em curso: F0 a F7 feitos; plano da auditoria fechado. PR https://github.com/Carlobks/Morg-Elements-/pull/2 mergeado em `main` (`07c84c1`). Plano: `docs/planos/0001-auditoria.md`.
+Passo em curso: F0 a F7 feitos; plano da auditoria fechado. PR https://github.com/Carlobks/Morg-Elements-/pull/2 mergeado em `main` (`07c84c1`). O F7 está no PR https://github.com/Carlobks/Morg-Elements-/pull/3 (só docs; merge com o dono). Plano: `docs/planos/0001-auditoria.md`.
 
 ## Estado verificado (2026-12-07, ramo cbks/funny-johnson-to5utt)
 
@@ -77,6 +77,6 @@ Sonda do F5: script Playwright+CDP no scratchpad (some com a sessão). Embrulha 
 
 ## Próximos passos
 
-1. Perguntar ao dono se anota o GitHub Pages no plano («Depois do plano»).
+1. Ver se o PR 3 foi mergeado (`gh api repos/carlobks/morg-elements-/pulls/3 --jq .merged`); se sim, recomeçar o ramo a partir do `main` antes de commit novo. Depois, perguntar ao dono se anota o GitHub Pages no plano («Depois do plano»).
 2. Perguntar ao dono por onde começar depois da auditoria: os pedidos visuais (plano, «Para depois da auditoria») ou o projeto público com release («Depois do plano»). Nada sem o «sim».
 3. Num container novo: `git config core.hooksPath .githooks`; `npm ci`; gitleaks 8.30.1 em `~/.local/bin` (sha256 do `.github/workflows/ci.yml`).
